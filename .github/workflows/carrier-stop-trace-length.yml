@@ -1,0 +1,58 @@
+name: Carrier STOP trace length theorem
+on:
+  pull_request:
+    paths:
+      - formal/CarrierStopQuiescenceRank.smt2
+      - formal/CarrierStopTraceLength.smt2
+      - verification/carrier_stop_trace_length.rs
+      - verification/bounded_stop_trace_lengths.rs
+      - verification/carrier-stop-trace-spectrum.mjs
+      - .github/workflows/carrier-stop-trace-length.yml
+  push:
+    branches: [main]
+    paths:
+      - formal/CarrierStopQuiescenceRank.smt2
+      - formal/CarrierStopTraceLength.smt2
+      - verification/carrier_stop_trace_length.rs
+      - verification/bounded_stop_trace_lengths.rs
+      - verification/carrier-stop-trace-spectrum.mjs
+      - .github/workflows/carrier-stop-trace-length.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install solver
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends z3
+      - name: Prove exact abstract trace interval and detect negative controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          z3 -version
+          rustc --version
+          for src in verification/bounded_stop_trace_lengths.rs verification/carrier_stop_trace_length.rs; do
+            test "$(git hash-object "$src")" = "$(git rev-parse "HEAD:$src")"
+          done
+          for mode in debug release; do
+            opts=()
+            if [ "$mode" = release ]; then opts+=(-O); fi
+            rustc --edition=2021 -D warnings "${opts[@]}" verification/carrier_stop_trace_length.rs -o "$RUNNER_TEMP/trace-replay"
+            scratch="$(mktemp -d "$RUNNER_TEMP/trace-proof.XXXXXXXX")"
+            "$RUNNER_TEMP/trace-replay" "$scratch"
+            rmdir "$scratch"
+            rustc --edition=2021 -D warnings "${opts[@]}" verification/bounded_stop_trace_lengths.rs -o "$RUNNER_TEMP/trace-bounded"
+            "$RUNNER_TEMP/trace-bounded"
+          done
+          test "$(git hash-object verification/carrier-stop-trace-spectrum.mjs)" = 034cc94b23f71011a62ea2a353bed1b18b65c611
+          node verification/carrier-stop-trace-spectrum.mjs
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
