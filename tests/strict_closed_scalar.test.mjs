@@ -56,3 +56,23 @@ test('closed scalar and fixed array bindings cannot impersonate reserved syntax 
  for(const body of ["val a=Array.of(7,42); val i=1; return a[i];","val a=Array.of(40); val b=Array.of(2,9); return a[0]+b[0];","val x=42; return x;","val Option<int> x = Some(42); return match<int> trap! x.unwrap() over on Ok(n):int -> n, on Err():int -> 7, end;"])
   assert.equal(compile(s(body)).value,'42');
 });
+
+test('closed real-time profile rejects unsupported work even before a constant result',()=>{
+ const wrap=body=>'type Bounded = int where self >= 1 and self <= 42; pub fnc main() -> int { '+body+' }';
+ const unsupported=[
+   'await sleep(1ms); return 42;',
+   'rt cooperate; return 42;',
+   'val x=spawn Worker(); return 42;',
+   'writech c, 1; return 42;',
+   'while 1 { } return 42;',
+   'defer cleanup(); return 42;',
+   'val x=foreign_io(); return 42;'
+ ];
+ for(const body of unsupported)
+   assert.throws(()=>compile(wrap(body)),e=>e.code==='E_VERIFY_UNSUPPORTED',body);
+ const a=compile(wrap('val x=40; return x+2;'));
+ const b=compile(wrap('val x=40; return x+2;'));
+ assert.equal(a.value,'42');
+ assert.equal(a.c,b.c);
+ assert.equal(a.wcetCertified,false);
+});
