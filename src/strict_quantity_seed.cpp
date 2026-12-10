@@ -32,5 +32,8 @@ int main(int argc,char**) {
   const auto literal=*value.value==std::numeric_limits<std::int64_t>::min()
     ?std::string("(-9223372036854775807LL - 1LL)"):std::to_string(*value.value)+"LL";
   std::cout<<"#include <cstdint>\nextern \"C\" std::int64_t atto_realtime_entry() noexcept { return "<<literal<<"; }\n";
-  return std::cout?0:2;
+  // Buffered output may fail only when flushed.
+  std::cout.flush();
+  if(!std::cout){std::cerr<<"E_OUTPUT_WRITE\n";return 2;}
+  return 0;
 }

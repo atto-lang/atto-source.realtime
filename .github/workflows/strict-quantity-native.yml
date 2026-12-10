@@ -1,0 +1,47 @@
+name: Strict quantity C++ native kernel
+on:
+  pull_request:
+    paths:
+      - src/strict_quantity_seed.cpp
+      - tests/strict_quantity_native_gate.mjs
+      - .github/workflows/strict-quantity-native.yml
+  push:
+    branches: [main]
+    paths:
+      - src/strict_quantity_seed.cpp
+      - tests/strict_quantity_native_gate.mjs
+      - .github/workflows/strict-quantity-native.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Fetch exact public Forge frontend and execute native kernel gate
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          FORGE_HEAD: aa57a912ac9992e3ee7a6d7d370edebdec85a230
+          FORGE_TREE: 16d4f0ad052ebc4be4a24321a1842ba2f94b4ea6
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          git init -q "$work/forge"
+          git -C "$work/forge" -c credential.helper= fetch --no-tags --depth=1 https://github.com/atto-lang/atto-source.forge.git "$FORGE_HEAD"
+          git -C "$work/forge" checkout --detach FETCH_HEAD
+          test "$(git -C "$work/forge" rev-parse HEAD)" = "$FORGE_HEAD"
+          test "$(git -C "$work/forge" rev-parse HEAD^{tree})" = "$FORGE_TREE"
+          test -z "$(git -C "$work/forge" status --porcelain)"
+          c++ --version
+          node --version
+          c++ -std=c++20 -O2 -Wall -Wextra -Werror -isystem "$work/forge/include" src/strict_quantity_seed.cpp -o "$work/seed"
+          node tests/strict_quantity_native_gate.mjs "$work/seed"
+          test -z "$(git status --porcelain --untracked-files=all)"
