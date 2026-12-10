@@ -1,0 +1,48 @@
+name: Bounded realtime timer native parity
+on:
+  pull_request:
+    paths:
+      - include/oreslang/runtime/HardRealtimeTimerQueue.hpp
+      - tests/native_realtime_timer_queue_test.cpp
+      - tests/native_timer_bounded_matrix.cpp
+      - .github/workflows/native-timer-parity.yml
+  push:
+    branches: [main]
+    paths:
+      - include/oreslang/runtime/HardRealtimeTimerQueue.hpp
+      - tests/native_realtime_timer_queue_test.cpp
+      - tests/native_timer_bounded_matrix.cpp
+      - .github/workflows/native-timer-parity.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Exact source and native timer matrix
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object include/oreslang/runtime/HardRealtimeTimerQueue.hpp)" = 57a3b0c6e548e49954078252775dbdb4685c8019
+          test "$(git hash-object tests/native_realtime_timer_queue_test.cpp)" = d2231d1801422c4d990c7d09a875b8721c942e3b
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          c++ --version
+          for test in native_realtime_timer_queue_test native_timer_bounded_matrix; do
+            for opt in -O0 -O2; do
+              c++ -std=c++17 "$opt" -Wall -Wextra -Wpedantic -Werror -UNDEBUG -Iinclude "tests/$test.cpp" -o "$work/test"
+              "$work/test"
+            done
+            c++ -std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -UNDEBUG -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude "tests/$test.cpp" -o "$work/test"
+            "$work/test"
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'

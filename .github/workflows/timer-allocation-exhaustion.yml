@@ -1,0 +1,46 @@
+name: Native timer allocation and exhaustion
+on:
+  pull_request:
+    paths:
+      - include/oreslang/runtime/HardRealtimeTimerQueue.hpp
+      - tests/native_timer_allocation_gate.cpp
+      - verification/timer_counter_exhaustion.mjs
+      - .github/workflows/timer-allocation-exhaustion.yml
+  push:
+    branches: [main]
+    paths:
+      - include/oreslang/runtime/HardRealtimeTimerQueue.hpp
+      - tests/native_timer_allocation_gate.cpp
+      - verification/timer_counter_exhaustion.mjs
+      - .github/workflows/timer-allocation-exhaustion.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  allocation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact tree and execute native and model gates
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git hash-object include/oreslang/runtime/HardRealtimeTimerQueue.hpp)" = 57a3b0c6e548e49954078252775dbdb4685c8019
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          wraps=(malloc calloc realloc aligned_alloc posix_memalign _Znwm _Znam _ZnwmSt11align_val_t _ZnamSt11align_val_t _ZnwmRKSt9nothrow_t _ZnamRKSt9nothrow_t _ZnwmSt11align_val_tRKSt9nothrow_t _ZnamSt11align_val_tRKSt9nothrow_t)
+          args=()
+          for sym in "${wraps[@]}"; do args+=("-Wl,--wrap=$sym"); done
+          for opt in -O0 -O2; do
+            c++ -std=c++17 "$opt" -Wall -Wextra -Wpedantic -Werror -UNDEBUG -Iinclude tests/native_timer_allocation_gate.cpp "${args[@]}" -o "$work/alloc"
+            "$work/alloc"
+          done
+          node verification/timer_counter_exhaustion.mjs
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git log -1 --format='EXECUTED_SOURCE_HEAD_TREE %H %T'
