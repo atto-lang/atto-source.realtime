@@ -1,7 +1,7 @@
 // Material compiled native kernel execution, not a mock realtime runtime.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync,openSync,closeSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -75,6 +75,18 @@ try{
  }
  for(const [src,category] of [['pub fnc main()->int {return 42;}','E_VERIFY_UNSUPPORTED'],['x'.repeat(16385),'E_SOURCE_LIMIT'],['\0','E_SOURCE_NUL']]){
   const r=run(compiler,[],src);assert.equal(r.status,2);assert.equal(r.stdout,'');assert.match(r.stderr,new RegExp('^'+category));
+ }
+ // Linux /dev/full rejects writes with ENOSPC.
+ if(process.platform==='linux'){
+  const fd=openSync('/dev/full','w');
+  try{
+   const r=spawnSync(compiler,[],{cwd:work,input:source('return 42;'),encoding:'utf8',timeout:30000,maxBuffer:4*1024*1024,stdio:['pipe',fd,'pipe']});
+   if(r.error)throw r.error;
+   assert.equal(r.signal,null);
+   assert.equal(r.status,2,'failed output device must not report success');
+   assert.equal(r.stderr,'E_OUTPUT_WRITE\n');
+   console.log('RT_OUTPUT_FAILURE_REJECTED');
+  }finally{closeSync(fd);}
  }
  console.log('RT_CLOSED_KERNEL_VERIFIED '+good.length+' native kernels; '+(bad.length+3)+' artifact-free denials; deadline/WCET/prefault NOT_CERTIFIED');
 }finally{rmSync(work,{recursive:true,force:true});}

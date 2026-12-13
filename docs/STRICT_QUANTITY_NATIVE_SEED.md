@@ -5,3 +5,5 @@ Experimental compiler target, not a hard realtime certification. The host uses t
 Contracted private scalar helpers with bounded comparisons now target all three statement body styles via the pinned Forge parser. The added test must compile and link the emitted freestanding object and verify no unresolved symbols or calls; malformed forms must emit no bytes. No dynamic contract or WCET claim.
 
 Mixed bounded @requires/@ensures and keyword contracts reuse the pinned Forge typed checker; the gate checks linked constant kernels and denies invalid callers. No WCET or dynamic realtime contract claim.
+
+Output receipt: the compiler explicitly flushes stdout and returns status 2 with E_OUTPUT_WRITE when delivery fails. The Linux native gate checks /dev/full; callers must discard output on any nonzero exit. This is not an atomic file-publication guarantee. The dedicated hosted gate pins both the source head and the public Forge dependency tree before compiling, linking and executing generated kernels.
