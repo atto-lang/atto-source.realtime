@@ -1,6 +1,7 @@
 // Bounded, closed signed-i64 source -> constant native C entry.
 // No allocation, runtime interpreter, imports, dynamic dispatch or loop lowering.
 // This does NOT certify WCET, a scheduler, or any hard-real-time target.
+import {skipComment,rejectRemovedPair} from './removed_rt_fail_admission.mjs';
 const MIN=-(1n<<63n),MAX=(1n<<63n)-1n;
 const SOURCE_CAP=16384,TOKEN_CAP=1024,NODE_CAP=128,DEPTH_CAP=32;
 function deny(code,detail){const e=new Error(code+': '+detail);e.code=code;throw e;}
@@ -9,8 +10,9 @@ function lex(source){
  if(typeof source!=='string'||source.length>SOURCE_CAP||Buffer.byteLength(source,'utf8')>SOURCE_CAP)deny('RT_SOURCE_LIMIT','source byte budget');
  const tokens=[];const re=/\s+|trap!(?=[ \t\r\n\v\f])|\|>|[A-Za-z_][A-Za-z_0-9]*|[0-9]+|->|>=|<=|[(){}\[\],.;=:+*\/<>-]/gy;
  let i=0;while(i<source.length){
+  const next=skipComment(source,i,unsupported);if(next!==i){i=next;continue;}
   re.lastIndex=i;const m=re.exec(source);if(!m)unsupported('unadmitted token at '+i);
-  i=re.lastIndex;if(m[0]==='unsafe')deny('E_UNSAFE_UNSUPPORTED','unsafe effects and native grants are unavailable');if(!/^\s+$/.test(m[0]))tokens.push(m[0]);
+  i=re.lastIndex;if(m[0]==='unsafe')deny('E_UNSAFE_UNSUPPORTED','unsafe effects and native grants are unavailable');if(!/^\s+$/.test(m[0])){rejectRemovedPair(tokens,m[0]);tokens.push(m[0]);}
   if(tokens.length>TOKEN_CAP)deny('RT_TOKEN_LIMIT','token budget');
  }
  tokens.push('<eof>');return tokens;
