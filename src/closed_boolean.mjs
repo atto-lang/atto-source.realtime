@@ -1,5 +1,6 @@
 // Restricted closed, pure Bool profile -> native C. No host evaluation of
 // guest truth values, general array storage, effects, or WCET certification.
+import {skipComment,rejectRemovedPair} from './removed_rt_fail_admission.mjs';
 const SOURCE_CAP=16384, TOKEN_CAP=1024, NODE_CAP=512, DEPTH_CAP=32, ARITY_CAP=32;
 const deny=detail=>{throw Error('E_RT_BOOL_UNSUPPORTED: '+detail);};
 const limit=detail=>{throw Error('E_RT_BOOL_LIMIT: '+detail);};
@@ -9,8 +10,9 @@ function lex(source){
  if(/[^\x09\x0a\x0d\x20-\x7e]/.test(source))deny('ASCII source only');
  const tokens=[];const re=/[ \t\r\n]+|\/\/[^\r\n]*|[A-Za-z_][A-Za-z_0-9]*|[0-9]+|->|&&|\|\||[!(){}\[\],;:=\-]/gy;
  let i=0;while(i<source.length){
+  const next=skipComment(source,i,deny);if(next!==i){i=next;continue;}
   re.lastIndex=i;const m=re.exec(source);if(!m)deny('token at '+i);
-  i=re.lastIndex;if(m[0]==='unsafe')throw Object.assign(new Error('E_UNSAFE_UNSUPPORTED: unsafe effects and native grants are unavailable'),{code:'E_UNSAFE_UNSUPPORTED'});if(!/^[ \t\r\n]|^\/\//.test(m[0]))tokens.push(m[0]);
+  i=re.lastIndex;if(m[0]==='unsafe')throw Object.assign(new Error('E_UNSAFE_UNSUPPORTED: unsafe effects and native grants are unavailable'),{code:'E_UNSAFE_UNSUPPORTED'});if(!/^[ \t\r\n]|^\/\//.test(m[0])){rejectRemovedPair(tokens,m[0]);tokens.push(m[0]);}
   if(tokens.length>TOKEN_CAP)limit('tokens');
  }
  tokens.push('<eof>');return tokens;
