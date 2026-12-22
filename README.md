@@ -20,7 +20,7 @@ This is the canonical [atto-source.realtime](https://github.com/atto-lang/atto-s
 ## What belongs in other repositories
 
 - `atto-runtime.realtime-java`: Java actor-scheduler latency/arena research and Java host characterization.
-- `atto-source.java`, `atto-source.llvm`, `atto-source.net`, `atto-source.wasm`, `atto-source.forge` and `atto-source.cranelift`: their own compiler/runtime implementations.
+- `atto-source.java`, `atto-source.llvm`, `atto-source.net`, `atto-runtime.wasm`, `atto-source.forge` and `atto-source.cranelift`: their own compiler/runtime implementations.
 - `atto-spec`: canonical language semantics; `atto-target-profiles`: shared target capability declarations; `atto-platform-conformance`: portable execution receipts.
 
 ## Safety and verification
