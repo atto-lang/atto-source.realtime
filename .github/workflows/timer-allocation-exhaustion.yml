@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git hash-object include/oreslang/runtime/HardRealtimeTimerQueue.hpp)" = 57a3b0c6e548e49954078252775dbdb4685c8019
+          test "$(git hash-object include/oreslang/runtime/HardRealtimeTimerQueue.hpp)" = ccb14ea261075b316c18bd8d71ed3dffae38aece
           work="$(mktemp -d)"
           trap 'rm -rf "$work"' EXIT
           wraps=(malloc calloc realloc aligned_alloc posix_memalign _Znwm _Znam _ZnwmSt11align_val_t _ZnamSt11align_val_t _ZnwmRKSt9nothrow_t _ZnamRKSt9nothrow_t _ZnwmSt11align_val_tRKSt9nothrow_t _ZnamSt11align_val_tRKSt9nothrow_t)
