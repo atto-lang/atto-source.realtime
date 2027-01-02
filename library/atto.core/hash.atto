@@ -7,8 +7,8 @@ define pub module hash as
     if state < 0 || state >= 1000000007; do return -1; fi
     if octet < 0 || octet > 255; do return -1; fi
     let int next = state * 31 + octet;
-    for (let int i = 0; i < 31; i = i + 1) {
-      if next >= 1000000007; do next = next - 1000000007; fi
+    for (let int i = 0; i < 31; set i <- i + 1) {
+      if next >= 1000000007; do set next <- next - 1000000007; fi
     }
     return next;
   }
