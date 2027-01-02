@@ -4,9 +4,9 @@ from pathlib import Path
 import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PINS = {
-  "math": "f17d67699b620b152da3271bcfc3ada9ee01a1b4",
-  "hash": "168026ec74aaa63736fda110514913f8e6911564",
-  "cell": "42287b5e6307df1ccb7bfa26f3e7eed6dc563b08"
+  "math": "ea286b2d64442e9427d94f347f749358d3feb529",
+  "hash": "6857c5059c9eee7614811201a5457735d4a3b636",
+  "cell": "0a53733d981a7f9beaf7a3fbbe5a2cc27b1c07c6"
 }
 P = 1000000007
 
@@ -24,7 +24,7 @@ class RealTimeCoreSource(unittest.TestCase):
             code=data.decode("utf8",errors="strict")
             self.assertNotIn(chr(0),code)
             self.assertFalse(code.startswith(chr(0xfeff)))
-            self.assertTrue("define pub module " + name + " as" in code)
+            self.assertTrue("define module " + name + " as" in code)
             for banned in ("java:","dotnet:","import module std",
                            "await ","new Array","process.","stdlib/"):
                 self.assertNotIn(banned,code)
@@ -37,21 +37,24 @@ class RealTimeCoreSource(unittest.TestCase):
 
     def test_constant_iteration_source_candidate(self):
         h=(ROOT / "library" / "atto.core" / "hash.atto").read_text("utf8")
-        self.assertIn("i < 31",h)
+        for multiple in (16, 8, 4, 2, 1):
+            self.assertIn(f"if next >= {multiple * P} do set next <- next - {multiple * P}", h)
+        self.assertNotIn("for (", h)
         self.assertNotIn("while ",h)
         self.assertIn("1000000007",h)
         for state in [0,1,17,P-1]:
             for byte in range(256):
                 n=state*31+byte
-                for _ in range(31):
-                    if n >= P: n-=P
+                for multiple in (16, 8, 4, 2, 1):
+                    block = multiple * P
+                    if n >= block: n -= block
                 self.assertEqual(n,(state*31+byte)%P)
         self.assertEqual((17*31+42)*31+7,17646)
 
     def test_no_runtime_cell_wcet_claim(self):
         c=(ROOT / "library" / "atto.core" / "cell.atto").read_text("utf8")
-        self.assertIn("never a synchronization API",c)
-        self.assertIn("does not claim lock-free progress",c)
+        self.assertIn("not* shared mutable storage", c)
+        self.assertIn("must never be represented as a live borrow capability", c.lower())
 
 
     def test_owner_operations_remain_non_authoritative_policy_only(self):

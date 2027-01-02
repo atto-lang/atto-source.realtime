@@ -1,21 +1,86 @@
 {
   "version": 1,
   "upstream": {
-    "commit": "bd699a79bd4361c116df955ae46be293a7c0c407",
-    "tree": "9103d3e46ac09424c000a8b8094121b82c3ede2b"
+    "commit": "967e030f37d881b569a9276b15203401e5cc9522",
+    "tree": "0c9a1983c2ab7672bcc2f64f5d83d1410638546d"
   },
   "units": [
     {
       "source": "stdlib/core/byte_bounds.atto",
       "output": "stdlib/core/byte_bounds.atto",
-      "source_sha256": "7465eb4b8e3325957d47fd0fc92206e75231c1ad140b5605cec56c5262cb5c7e",
-      "output_sha256": "7465eb4b8e3325957d47fd0fc92206e75231c1ad140b5605cec56c5262cb5c7e"
+      "source_sha256": "a6bfcafbba814ff6d28a84147f5300b18d3d47b04f93bc95501829a0d5368a8f",
+      "output_sha256": "a6bfcafbba814ff6d28a84147f5300b18d3d47b04f93bc95501829a0d5368a8f"
     },
     {
       "source": "stdlib/core/identity.atto",
       "output": "stdlib/core/identity.atto",
       "source_sha256": "bed9da0b8cc8c9bee0e6e7fe302df1a1b2734699fd220f59af8a52ac67c18688",
       "output_sha256": "bed9da0b8cc8c9bee0e6e7fe302df1a1b2734699fd220f59af8a52ac67c18688"
+    },
+    {
+      "source": "stdlib/core/math.atto",
+      "output": "library/atto.core/math.atto",
+      "source_sha256": "43b5098ebd9e5ab9a9ec7fee47518852cbc4c50df7e15aee4cc39dc5ade35b8a",
+      "output_sha256": "43b5098ebd9e5ab9a9ec7fee47518852cbc4c50df7e15aee4cc39dc5ade35b8a"
+    },
+    {
+      "source": "stdlib/core/hash.atto",
+      "output": "library/atto.core/hash.atto",
+      "source_sha256": "8f1627965e1f1459d508efa041f8f9eb784419506bb8b31daf37d5bbcd22718c",
+      "output_sha256": "8f1627965e1f1459d508efa041f8f9eb784419506bb8b31daf37d5bbcd22718c"
+    },
+    {
+      "source": "stdlib/core/cell.atto",
+      "output": "library/atto.core/cell.atto",
+      "source_sha256": "ad35ecf72ce0898cee0e406363281bd602c1fb788fb3c2fd579ee8f25420b1f4",
+      "output_sha256": "ad35ecf72ce0898cee0e406363281bd602c1fb788fb3c2fd579ee8f25420b1f4"
+    },
+    {
+      "source": "stdlib/core/u32_endian.atto",
+      "output": "stdlib/core/u32_endian.atto",
+      "source_sha256": "68c318400ae3d94689ae81d0fd6bf0e29f54990def2ddd859732a2fd9825090c",
+      "output_sha256": "68c318400ae3d94689ae81d0fd6bf0e29f54990def2ddd859732a2fd9825090c"
+    },
+    {
+      "source": "stdlib/core/size_math.atto",
+      "output": "stdlib/core/size_math.atto",
+      "source_sha256": "d180c7c46fa169a2954f49654730fcbfb62044a594e543e4ec33052391e606e5",
+      "variant_reason": "Preserve the realtime sizing candidate single guarded division and avoid changing its evaluation cost to nested doubling before target timing qualification.",
+      "output_sha256": "cd370ae9c28e139fbcc67b3c8640848a2551a51cb76b9e1e5e2ab156ff4a3e38"
+    },
+    {
+      "source": "stdlib/core/perf_policy.atto",
+      "output": "core/perf_policy.atto",
+      "source_sha256": "1cf878b640000b4668e18f24d0033cbd9321c896cf2edf493a5c0f9c5ff416ee",
+      "variant_reason": "Preserve the realtime core module selector and guarded explicit arithmetic sampling policy for future target timing admission.",
+      "output_sha256": "073657fbee17616a44ca0739a6ff9b74a3f36fbea4934b400bdfb737f1d5f430"
+    },
+    {
+      "source": "stdlib/core/perf_ids.atto",
+      "output": "stdlib/perf_ids.atto",
+      "source_sha256": "b5dc78d384ff747b35c38b512fba14a17ada610d85374ac0242797165c00ff8e",
+      "extension": "vendor/atto-stdlib/extensions/core/perf_ids.atto.inc",
+      "extension_sha256": "ae3710e5e0d5db5dd3a6fe356805057b26e9aeaad1d0db6023e15e4b79418e7e",
+      "output_sha256": "623d032bc58384eab07d87b919a961d3a195fe22d5e9fe44d930de3b492c744c"
+    },
+    {
+      "source": "stdlib/std/perf.atto",
+      "output": "stdlib/perf.atto",
+      "source_sha256": "0de4f716d1e473729366997a2e54dacbc67f19b489529f71b755cd955ad693ce",
+      "variant_reason": "Realtime performance policy requires caller-supplied monotonic timestamps and has no ambient clock or host call.",
+      "output_sha256": "6c09166e050d9cb8413d5b0eb3a66763bfed1ce030f98c707fc110a5d8ae890a"
+    },
+    {
+      "source": "stdlib/std/assert.atto",
+      "output": "stdlib/std/assert.atto",
+      "source_sha256": "8aa1511440f62617e1a61f21fe9b564087637016cf8b2b825c7fc5b4adfd070e",
+      "output_sha256": "8aa1511440f62617e1a61f21fe9b564087637016cf8b2b825c7fc5b4adfd070e"
+    },
+    {
+      "source": "stdlib/std/test_assert.atto",
+      "output": "stdlib/std/test_assert.atto",
+      "source_sha256": "1a7aad4dec4ed5bd6303800989b9d2fefa33cd5f35ba591f7027a5f03d11faad",
+      "output_sha256": "1a7aad4dec4ed5bd6303800989b9d2fefa33cd5f35ba591f7027a5f03d11faad"
     }
   ]
 }

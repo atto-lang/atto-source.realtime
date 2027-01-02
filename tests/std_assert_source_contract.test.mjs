@@ -10,7 +10,7 @@ const src = (path) => readFileSync(resolve(root, path), 'utf8');
 
 test('typed runtime assertions are retained as source', () => {
   const code = src('stdlib/std/assert.atto');
-  assert.match(code, /define pub module assert as/);
+  assert.match(code, /define module assert as/);
   for (const signature of [
     'class AssertionError extends Error',
     'pub fnc true(bool condition): void',
@@ -27,7 +27,7 @@ test('typed runtime assertions are retained as source', () => {
 
 test('test assertion outcomes and integer bounds are nonthrowing', () => {
   const code = src('stdlib/std/test_assert.atto');
-  assert.match(code, /define pub module test_assert as/);
+  assert.match(code, /define module test_assert as/);
   for (const fragment of [
     'class TestOutcome', 'pub val bool passed;', 'pub val String message;',
     'return new TestOutcome(false, message)',

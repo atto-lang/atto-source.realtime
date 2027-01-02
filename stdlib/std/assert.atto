@@ -1,10 +1,11 @@
-// realtime compiler-owned hosted std.assert v1 source CANDIDATE.
-// No backend guest pass is claimed until linking/effects/AOT checks execute.
-// This is not the legacy Assert module; failed checks throw guest Error.
-define pub module assert as
+// Shared AttoLang std source: stdlib/std/assert.atto (atto-common-source).
+// Compilers pin and vendor it via vendor/atto-stdlib/lock.json; see docs/SHARED_STDLIB.md.
+// Assertions for tests: atto-spec language/standard-assert-module-v1.md.
+// A failed check throws an AssertionError.
+define module assert as
 
+  // Error already has the message.
   define pub class AssertionError extends Error as
-    pub val String message;
   end
 
   pub fnc true(bool condition): void {

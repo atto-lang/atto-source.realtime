@@ -19,14 +19,14 @@ test('sampling and trace slot admission have fixed bounds',()=>{
  assert.doesNotMatch(slots,/new |Array|malloc|process\.|stdio\.|spawn|await /);
 });
 test('static IDs remain portable and unique',()=>{
- const rows=[...ids.matchAll(/return (\d+);/g)].map(x=>Number(x[1]));
+ const rows=[...ids.matchAll(/return (\d+);/g)].map(x=>Number(x[1])).sort((a,b)=>a-b);
  assert.deepEqual(rows,[23,24,25,26,27,28,29]);
 });
 
 
 test('public modules are importable candidates and invalid counters are bounded',()=>{
  assert.match(perf,/define pub module Perf as/);
- assert.match(ids,/define pub module PerfIds as/);
+ assert.match(ids,/define module PerfIds as/);
  assert.match(slots,/define pub module perf_trace_slots as/);
  assert.match(slots,/if dropped < 0; do return 0; fi/);
  assert.match(slots,/if dropped >= 2147483647; do return 2147483647; fi/);
