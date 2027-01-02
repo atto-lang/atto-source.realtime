@@ -1,6 +1,6 @@
-// Real-time Atto Cell admission policy only, never a synchronization API.
-// It does not claim lock-free progress, atomicity, WCET or real Cell<T>.
-define pub module cell as
+// Cell borrow policy: *not* shared mutable storage or RefCell<T>.
+// A predicate result must NEVER be represented as a live borrow capability.
+define module cell as
   pub fnc can_borrow_read(int readers, bool writer_active): bool {
     return readers >= 0 && readers < 65535 && !writer_active;
   }
@@ -16,8 +16,10 @@ define pub module cell as
     if readers <= 0 || readers > 65535 || writer_active; do return -1; fi
     return readers - 1;
   }
-  // Freestanding compile-time policy only: no runtime borrow capability,
-  // atomicity, progress or WCET claim. No allocation or unbounded loops.
+
+  // Read/write/move/suspend are non-capability admission predicates.
+  // Compiler ownership, root identity, generation and lifetime still gate
+  // actual loans, actor transfer and any reference to mutable storage.
   pub fnc valid_loan_state(int readers, bool writer_active): bool {
     return readers >= 0 && readers <= 65535 &&
       (!writer_active || readers == 0);
