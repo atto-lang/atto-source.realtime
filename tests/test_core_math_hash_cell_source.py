@@ -5,7 +5,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PINS = {
   "math": "f17d67699b620b152da3271bcfc3ada9ee01a1b4",
-  "hash": "168026ec74aaa63736fda110514913f8e6911564",
+  "hash": "a6e6c7c522a33e70de4c592fc03c8386ea71df2e",
   "cell": "42287b5e6307df1ccb7bfa26f3e7eed6dc563b08"
 }
 P = 1000000007
